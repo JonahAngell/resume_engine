@@ -7,6 +7,11 @@ COPY frontend/src ./src
 RUN npm ci && npm run build
 
 FROM python:3.12-slim AS base
+# Pull Debian security fixes the base image doesn't ship yet:
+# CVE-2026-124851 (libzstd1) and CVE-2026-85091 (zlib1g).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends --only-upgrade libzstd1 zlib1g \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY backend/requirements.txt ./backend/requirements.txt
 RUN pip install --no-cache-dir -r backend/requirements.txt
